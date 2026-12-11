@@ -1,0 +1,10 @@
+Package: sparrow-xbt
+Version: ${version}-${release}
+Section: utils
+Maintainer: rupsdbb <158780289+rupsdbb@users.noreply.github.com>
+Priority: optional
+Architecture: ${arch}
+Provides: sparrow-xbt
+Description: Sparrow XBT Wallet
+Depends: libasound2, libbsd0, libc6, libmd0, libx11-6, libxau6, libxcb1, libxdmcp6, libxext6, libxi6, libxrender1, libxtst6, xdg-utils
+Installed-Size: ${size}

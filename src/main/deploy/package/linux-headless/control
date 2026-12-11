@@ -1,0 +1,10 @@
+Package: sparrow-xbtserver
+Version: ${version}-${release}
+Section: utils
+Maintainer: rupsdbb <158780289+rupsdbb@users.noreply.github.com>
+Priority: optional
+Architecture: ${arch}
+Provides: sparrow-xbtserver
+Description: Sparrow XBT Server
+Depends: libc6, zlib1g
+Installed-Size: ${size}

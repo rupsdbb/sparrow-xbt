@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import com.sparrowwallet.sparrow.control.DialogImage?>
+
+<StackPane prefHeight="500.0" prefWidth="600.0" stylesheets="@about.css, @general.css" fx:controller="com.sparrowwallet.sparrow.AboutController" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
+    <VBox spacing="20">
+        <HBox styleClass="title-area">
+            <HBox alignment="CENTER_LEFT">
+                <Label fx:id="title" text="Sparrow" styleClass="title-label" />
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <DialogImage fx:id="dialogImage" type="SPARROW" AnchorPane.rightAnchor="0"/>
+        </HBox>
+        <VBox spacing="10" styleClass="content-area">
+            <Label text="Sparrow is a Bitcoin wallet with the goal of providing greater transparency and usability on the path to full financial self-sovereignty. It attempts to provide all of the detail about your wallet setup, transactions and UTXOs so that you can transact with a full understanding of your money." wrapText="true" />
+            <Label text="Sparrow can operate online, connected to a Bitcoin Knots node or Electrum server, or offline as a transaction editor and airgapped multisig coordinator." wrapText="true" />
+            <Label text="Connect it to your own node or Electrum server: no public server is offered, because none of them have adopted the upgrade." wrapText="true" />
+            <Label text="This build (version suffix -xbt) is Sparrow Wallet for Bitcoin since the BLAKE2b hardfork, with BLAKE2b support from the Shrike project, under the Apache 2.0 license. It is not an official Sparrow release, nor affiliated with or supported by the Sparrow project." wrapText="true" />
+            <Label text="Same bird, different hash: it still sees everything, it just digests it with BLAKE2b now." wrapText="true" />
+            <HBox><Label text="Enjoying the bird? Support Sparrow at "/><Hyperlink text="https://sparrowwallet.com/donate" onAction="#openDonate"/></HBox>
+        </VBox>
+        <HBox styleClass="button-area" alignment="BOTTOM_RIGHT" VBox.vgrow="SOMETIMES">
+            <Button text="Close" onAction="#close" />
+        </HBox>
+    </VBox>
+</StackPane>

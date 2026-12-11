@@ -1,0 +1,9 @@
+.idea
+.gradle
+*iml
+build
+bin
+/*.properties
+out
+*.log
+.DS_Store
