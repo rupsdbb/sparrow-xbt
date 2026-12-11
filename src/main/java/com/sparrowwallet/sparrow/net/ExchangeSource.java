@@ -292,7 +292,7 @@ public enum ExchangeSource {
 
             HttpClientService httpClientService = AppServices.getHttpClientService();
             try {
-                return toCurrentRate(httpClientService.requestJson(url, XbtLivePrices.class, null), currency, Instant.now());
+                return toCurrentRate(httpClientService.requestJson(url, XbtLivePrices.class, HTTP_HEADERS), currency, Instant.now());
             } catch(Exception e) {
                 if(log.isDebugEnabled()) {
                     log.warn("Error retrieving currency rates", e);
@@ -317,7 +317,7 @@ public enum ExchangeSource {
 
             HttpClientService httpClientService = AppServices.getHttpClientService();
             try {
-                return toDailyRates(httpClientService.requestJson(url, XbtLiveDaily.class, null), start, end);
+                return toDailyRates(httpClientService.requestJson(url, XbtLiveDaily.class, HTTP_HEADERS), start, end);
             } catch(Exception e) {
                 if(log.isDebugEnabled()) {
                     log.warn("Error retrieving historical currency rates", e);

@@ -54,7 +54,8 @@ public class VersionCheckService extends ScheduledService<VersionUpdatedEvent> {
 
         HttpClientService httpClientService = AppServices.getHttpClientService();
         try {
-            return httpClientService.requestJson(VERSION_CHECK_URL, VersionCheck.class, null);
+            //GitHub refuses API requests that carry no User-Agent
+            return httpClientService.requestJson(VERSION_CHECK_URL, VersionCheck.class, java.util.Map.of("User-Agent", "Sparrow/" + SparrowWallet.APP_VERSION + SparrowWallet.APP_VERSION_SUFFIX, "Accept", "application/vnd.github+json"));
         } catch(Exception e) {
             throw new IOException(e);
         }
