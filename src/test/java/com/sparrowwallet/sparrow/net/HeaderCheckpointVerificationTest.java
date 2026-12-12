@@ -6,8 +6,10 @@ import com.sparrowwallet.drongo.protocol.BlockHeader;
 import com.sparrowwallet.drongo.protocol.HeaderChainState;
 import com.sparrowwallet.drongo.protocol.HeaderCheckpoints;
 import com.sparrowwallet.sparrow.SparrowWallet;
+import com.sparrowwallet.sparrow.io.Server;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies the pinned header hashes compiled into drongo against live public Electrum servers. This is a release checklist step rather than a unit
+ * Verifies the pinned header hashes compiled into drongo against live Electrum servers. No public server follows this chain on mainnet, so the
+ * servers to ask are given in the CHECKPOINT_SERVERS environment variable as a comma separated list such as ssl://electrs.home:50002; the pins
+ * all lie before the BLAKE2b activation height, so any server for this chain can confirm them. This is a release checklist step rather than a unit
  * test - it needs the network and it is checking data, not code - so it is tagged out of the default test task and run with the verifyCheckpoint task.
  * <p>
  * A server that cannot be reached is skipped; a server that answers with a different chain fails the run. Checkpoint generation is a derivation from a
@@ -81,19 +85,23 @@ public class HeaderCheckpointVerificationTest {
         Network.set(network);
 
         HeaderCheckpoints checkpoints = network.getHeaderCheckpoints();
-        List<PublicElectrumServer> servers = PublicElectrumServer.getServers();
-        assertTrue(!servers.isEmpty(), "No public servers configured for " + network);
+        List<Server> servers = getServers(network);
+        //Mainnet is what is released, so it must be verified; the test networks are verified where servers for them are given
+        if(network != Network.MAINNET) {
+            Assumptions.assumeFalse(servers.isEmpty(), "No CHECKPOINT_SERVERS_" + network.name() + " given, skipping " + network);
+        }
+        assertTrue(!servers.isEmpty(), "No servers to verify the " + network + " checkpoints against: set CHECKPOINT_SERVERS");
 
         List<String> unreachable = new ArrayList<>();
         int responders = 0;
-        for(PublicElectrumServer publicServer : servers) {
+        for(Server server : servers) {
             try {
-                verifyAgainstServer(publicServer, checkpoints);
+                verifyAgainstServer(server, checkpoints);
                 responders++;
             } catch(AssertionError e) {
-                throw new AssertionError(publicServer.getServer().getHostAndPort() + " disagrees with the " + network + " checkpoints: " + e.getMessage(), e);
+                throw new AssertionError(server.getHostAndPort() + " disagrees with the " + network + " checkpoints: " + e.getMessage(), e);
             } catch(Exception e) {
-                unreachable.add(publicServer.getServer().getHostAndPort() + " (" + e.getMessage() + ")");
+                unreachable.add(server.getHostAndPort() + " (" + e.getMessage() + ")");
             }
         }
 
@@ -102,8 +110,26 @@ public class HeaderCheckpointVerificationTest {
                 + " are needed to confirm the checkpoints. Unreachable: " + unreachable);
     }
 
-    private void verifyAgainstServer(PublicElectrumServer publicServer, HeaderCheckpoints checkpoints) throws Exception {
-        try(CloseableTransport transport = publicServer.getServer().getProtocol().getTransport(publicServer.getServer().getHostAndPort())) {
+    /**
+     * The servers to verify a network's checkpoints against: CHECKPOINT_SERVERS for mainnet, and CHECKPOINT_SERVERS_ with the network's name
+     * appended (CHECKPOINT_SERVERS_TESTNET4 and so on) for the others. No public server is offered on any network.
+     */
+    static List<Server> getServers(Network network) {
+        String variable = network == Network.MAINNET ? "CHECKPOINT_SERVERS" : "CHECKPOINT_SERVERS_" + network.name();
+        String configured = System.getenv(variable);
+        List<Server> servers = new ArrayList<>();
+        if(configured != null) {
+            for(String url : configured.split(",")) {
+                if(!url.isBlank()) {
+                    servers.add(Server.fromString(url.trim()));
+                }
+            }
+        }
+        return servers;
+    }
+
+    private void verifyAgainstServer(Server server, HeaderCheckpoints checkpoints) throws Exception {
+        try(CloseableTransport transport = server.getProtocol().getTransport(server.getHostAndPort())) {
             transport.connect();
             Thread reader = new Thread(() -> {
                 try {
@@ -144,7 +170,8 @@ public class HeaderCheckpointVerificationTest {
     }
 
     private BlockHeader header(BlockHeaders blockHeaders, int index) {
-        return blockHeaders.getHeaders(index + 1).get(index);
+        //getHeaders splits the whole response, and refuses a count that does not match it
+        return blockHeaders.getHeaders(blockHeaders.count).get(index);
     }
 
     @AfterEach

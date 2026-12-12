@@ -47,6 +47,19 @@ cd sparrow-xbt
 The app image is written to `build/jpackage/SparrowXBT`. To run from source, use `./sparrow`.
 `drongo/` and `lark/` are included as plain folders, not submodules.
 
+### Release builds
+
+A release is built with `releasePackage`, which runs every test, then verifies the compiled-in header checkpoints and
+the live chain from block 961632 across the fork to the tip, and only then packages:
+
+```sh
+CHECKPOINT_SERVERS=ssl://electrs.example:50002 ./gradlew releasePackage
+./repackage.sh   # Linux: recompress the .deb from zstd to xz
+```
+
+`CHECKPOINT_SERVERS` takes a comma-separated list of Electrum servers for this chain; the build fails without one.
+Test networks are checked too when `CHECKPOINT_SERVERS_TESTNET4` (and so on) is set.
+
 ## Credits
 
 - [Sparrow Wallet](https://github.com/sparrowwallet/sparrow) by Craig Raw: the wallet itself. If you find it useful,

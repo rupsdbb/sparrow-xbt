@@ -191,7 +191,7 @@ test {
 }
 
 tasks.register('verifyCheckpoint', Test) {
-    description = 'Verifies the compiled in header checkpoints against live public Electrum servers'
+    description = 'Verifies the compiled in header checkpoints, and the live chain across the BLAKE2b fork, against the CHECKPOINT_SERVERS servers'
     group = 'verification'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
@@ -199,11 +199,25 @@ tasks.register('verifyCheckpoint', Test) {
         includeTags 'checkpoint'
     }
     jvmArgs = ["--enable-native-access=ALL-UNNAMED"]
+    systemProperty 'sparrow-xbt.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
     outputs.upToDateWhen { false }
     testLogging {
         showStandardStreams = true
         exceptionFormat = 'full'
     }
+}
+
+/*
+    The release build. jpackage alone packages whatever compiles; this runs every test, the checkpoint and live chain verification (which need
+    CHECKPOINT_SERVERS, for example ssl://electrs.home:50002) and only then packages, so a release cannot skip either.
+ */
+tasks.register('releasePackage') {
+    description = 'Runs all tests and the checkpoint verification, then builds the release packages'
+    group = 'distribution'
+    dependsOn 'test', ':drongo:test', ':lark:test', 'verifyCheckpoint', 'jpackage'
+}
+tasks.named('jpackage') {
+    mustRunAfter 'test', ':drongo:test', ':lark:test', 'verifyCheckpoint'
 }
 
 application {
